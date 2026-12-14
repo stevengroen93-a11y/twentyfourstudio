@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Twentyfour Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --border: rgba(255,255,255,0.07);
+      --text: #e8e8e0;
+      --muted: #6b6b60;
+      --green: #2255ff;
+      --blue: #60a5fa;
+      --radius: 6px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Cursor */
+    #cursor {
+      position: fixed; width: 10px; height: 10px;
+      background: var(--green); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1px solid rgba(34,85,255,0.4); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, border-color 0.2s;
+    }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: var(--green); }
+
+    /* Grid texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+
+    /* Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    section { position: relative; z-index: 1; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 0; border-bottom: 1px solid transparent;
+      transition: background 0.3s, border-color 0.3s, padding 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(8,8,8,0.92); backdrop-filter: blur(12px);
+      border-color: var(--border); padding: 14px 0;
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800;
+      letter-spacing: -0.01em; color: var(--text); text-decoration: none;
+      text-transform: uppercase; display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; background: var(--green); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .nav-logo span { color: var(--green); }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .btn-nav { background: var(--green) !important; color: #fff !important; padding: 9px 20px; border-radius: 100px; font-weight: 500; }
+    .nav-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: none; padding: 4px; }
+    .nav-toggle span { display: block; width: 22px; height: 1.5px; background: var(--text); }
+
+    /* ─── PAGE HERO ────── */
+    .page-hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 120px;
+      padding-bottom: 80px;
+    }
+    .page-hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 80px;
+      align-items: center;
+      width: 100%;
+    }
+    .page-label {
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--green); margin-bottom: 24px;
+    }
+    .page-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(48px, 7vw, 96px);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+      margin-bottom: 32px;
+    }
+    .page-title em { font-style: italic; color: var(--green); }
+    .page-bio {
+      font-size: 15px; color: var(--muted); line-height: 1.9; margin-bottom: 16px; max-width: 520px;
+    }
+    .page-bio strong { color: var(--text); font-weight: 600; }
+
+    /* Photo card */
+    .about-photo-card {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08); aspect-ratio: 3/4;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(34,85,255,0.08);
+    }
+    .about-photo-card img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+      filter: grayscale(15%) contrast(1.08);
+    }
+    .about-photo-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.5) 0%, transparent 50%);
+    }
+
+    /* Tags */
+    .about-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+    .tag { padding: 6px 14px; border-radius: 100px; font-size: 11px; letter-spacing: 0.08em; border: 1px solid var(--border); color: var(--muted); }
+    .tag-green { border-color: rgba(34,85,255,0.3); color: var(--green); }
+    .tag-blue  { border-color: rgba(96,165,250,0.3); color: var(--blue); }
+
+    /* ─── STATS ────────── */
+    #stats { padding: 80px 0; background: var(--surface); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 40px 32px;
+    }
+    .stat-box:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .stat-box:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 64px; font-weight: 300;
+      line-height: 1; color: var(--green); margin-bottom: 8px;
+    }
+    .stat-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+    /* ─── DIENSTEN ─────── */
+    #diensten { padding: 120px 0; }
+    .section-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(38px, 5vw, 64px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+    .section-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 64px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .section-num { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+    .diensten-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .dienst-col {
+      border: 1px solid var(--border); padding: 48px 40px; background: var(--surface);
+    }
+    .dienst-col:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .dienst-col:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+    .dienst-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 28px; font-size: 20px; }
+    .dienst-icon-green { background: rgba(34,85,255,0.1); color: var(--green); }
+    .dienst-icon-blue  { background: rgba(96,165,250,0.1); color: var(--blue); }
+    .dienst-title { font-size: 28px; font-family: 'Cormorant Garamond', serif; font-weight: 500; margin-bottom: 8px; }
+    .dienst-subtitle { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 32px; text-transform: uppercase; }
+    .dienst-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .dienst-list li {
+      display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text);
+      padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dienst-list li:hover { border-color: rgba(34,85,255,0.25); background: rgba(34,85,255,0.03); }
+    .dienst-list-blue li:hover { border-color: rgba(96,165,250,0.25); background: rgba(96,165,250,0.03); }
+    .dienst-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: var(--green); }
+    .dot-blue  { background: var(--blue); }
+
+    /* ─── CTA ──────────── */
+    #cta { padding: 120px 0; background: var(--surface); }
+    .cta-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 48px; flex-wrap: wrap;
+    }
+    .cta-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(32px, 4vw, 56px); font-weight: 800; letter-spacing: -0.02em; }
+    .cta-title em { font-style: italic; color: var(--green); }
+    .cta-actions { display: flex; gap: 16px; flex-wrap: wrap; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--green); color: #fff; padding: 14px 32px; border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #4d77ff; transform: scale(1.03); }
+    .btn-outline {
+      background: transparent; color: var(--text); padding: 14px 32px; border-radius: 100px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px;
+      text-decoration: none; border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--text); }
+
+    /* Footer */
+    footer { padding: 40px 0; border-top: 1px solid var(--border); position: relative; z-index: 1; }
+    footer .container { display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800;
+      letter-spacing: -0.01em; text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .footer-logo-icon {
+      width: 24px; height: 24px; background: var(--muted); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: var(--bg);
+    }
+    .footer-logo span { color: var(--green); }
+    .footer-copy { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+    .footer-links { display: flex; gap: 24px; list-style: none; }
+    .footer-links a { font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .container { padding: 0 20px; }
+      nav .nav-links {
+        display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(8,8,8,0.97); flex-direction: column; align-items: center;
+        justify-content: center; gap: 32px; z-index: 99;
+      }
+      nav .nav-links.open { display: flex; }
+      .nav-toggle { display: flex; z-index: 101; }
+      .page-hero-inner { grid-template-columns: 1fr; }
+      .about-photo-card { max-width: 320px; margin: 0 auto; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-box:nth-child(2) { border-radius: 0 var(--radius) 0 0; }
+      .stat-box:nth-child(3) { border-radius: 0 0 0 var(--radius); }
+      .diensten-grid { grid-template-columns: 1fr; }
+      .dienst-col:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+      .dienst-col:last-child  { border-radius: 0 0 var(--radius) var(--radius); }
+      .cta-inner { flex-direction: column; }
+      footer .container { flex-direction: column; gap: 16px; text-align: center; }
+    }
+    @media (max-width: 600px) {
+      #cursor, #cursor-ring { display: none; }
+      body { cursor: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <span class="nav-logo-icon">24</span>TWENTY<span>FOUR</span> STUDIO
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="cases.html">Werk</a></li>
+        <li><a href="about.html" class="active">About</a></li>
+        <li><a href="index.html#contact" class="btn-nav">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO / ABOUT -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero-inner">
+        <div>
+          <p class="page-label reveal">Over mij</p>
+          <h1 class="page-title reveal delay-1">
+            Design &amp;<br><em>automatisering,</em><br>samen.
+          </h1>
+          <p class="page-bio reveal delay-2">
+            Ik ben <strong>Steven Groen</strong>, grafisch ontwerper en AI-specialist uit Nederland. Ik combineer scherp visueel ontwerp met slimme automatisering — van een pakkende flyer tot een volledig geautomatiseerd CRM-systeem.
+          </p>
+          <p class="page-bio reveal delay-3">
+            Via <strong>Twentyfour Studio</strong> help ik ondernemers en merken om op te vallen én efficiënter te werken.
+          </p>
+          <div class="about-tags reveal delay-4">
+            <span class="tag tag-green">Branding</span>
+            <span class="tag tag-green">Social Media</span>
+            <span class="tag tag-green">Drukwerk</span>
+            <span class="tag tag-blue">AI Chatbots</span>
+            <span class="tag tag-blue">CRM</span>
+            <span class="tag tag-blue">Workflow Automation</span>
+            <span class="tag">Freelance</span>
+            <span class="tag">Nederland</span>
+          </div>
+        </div>
+        <div class="about-photo-card reveal-right delay-2">
+          <img src="TEAM/steven.png" alt="Steven Groen" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-box reveal delay-1">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Jaar ervaring</div>
+        </div>
+        <div class="stat-box reveal delay-2">
+          <div class="stat-num">40+</div>
+          <div class="stat-label">Projecten</div>
+        </div>
+        <div class="stat-box reveal delay-3">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Disciplines</div>
+        </div>
+        <div class="stat-box reveal delay-4">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Koffie gedronken</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIENSTEN -->
+  <section id="diensten">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">Wat ik doe</p>
+          <h2 class="section-title">Diensten</h2>
+        </div>
+        <span class="section-num">02</span>
+      </div>
+      <div class="diensten-grid">
+        <div class="dienst-col reveal-left">
+          <div class="dienst-icon dienst-icon-green">✦</div>
+          <div class="dienst-title">Design</div>
+          <div class="dienst-subtitle">Visuele communicatie</div>
+          <ul class="dienst-list">
+            <li><span class="dienst-dot dot-green"></span>Social Media Design</li>
+            <li><span class="dienst-dot dot-green"></span>Drukwerk & Print</li>
+            <li><span class="dienst-dot dot-green"></span>Merch & Branded Items</li>
+            <li><span class="dienst-dot dot-green"></span>Brand Identity</li>
+          </ul>
+        </div>
+        <div class="dienst-col reveal-right delay-2">
+          <div class="dienst-icon dienst-icon-blue">⬡</div>
+          <div class="dienst-title">AI & Automatisering</div>
+          <div class="dienst-subtitle">Slimmer werken</div>
+          <ul class="dienst-list dienst-list-blue">
+            <li><span class="dienst-dot dot-blue"></span>AI Chatbots</li>
+            <li><span class="dienst-dot dot-blue"></span>CRM-systemen</li>
+            <li><span class="dienst-dot dot-blue"></span>Workflow Automation</li>
+            <li><span class="dienst-dot dot-blue"></span>Custom Dashboards</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="container">
+      <div class="cta-inner reveal">
+        <h2 class="cta-title">Klaar om samen<br><em>iets moois</em> te bouwen?</h2>
+        <div class="cta-actions">
+          <a href="index.html#contact" class="btn-primary">Neem contact op ↗</a>
+          <a href="cases.html" class="btn-outline">Bekijk mijn werk</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <span class="footer-logo"><span class="footer-logo-icon">24</span>TWENTY<span>FOUR</span> STUDIO</span>
+      <span class="footer-copy">© 2024 Steven Groen. Alle rechten voorbehouden.</span>
+      <ul class="footer-links">
+        <li><a href="cases.html">Werk</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    });
+    (function animateRing() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 30));
+
+    const toggle = document.getElementById('navToggle');
+    const links  = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const observer  = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+  <script
+    src="https://www.neutronautomations.nl/widget.js"
+    data-chatbot-id="cb53b32b-5fc9-41ff-9024-81aae5872ccc"
+    async
+  ></script>
+</body>
+</html>
